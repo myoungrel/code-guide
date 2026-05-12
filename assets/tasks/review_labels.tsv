@@ -1,0 +1,4 @@
+task_id	mode	run_id	diff_quality	scope_quality	test_quality	notes
+# diff_quality: better | same | worse
+# scope_quality: correct | too_broad | incomplete
+# test_quality: sufficient | weak | missing

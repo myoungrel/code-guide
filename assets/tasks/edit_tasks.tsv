@@ -1,0 +1,9 @@
+id	expect	test	prompt
+token_return	edit,single_file	python3 -m py_compile app/lib/util/correlation_id.py	app/lib/util/correlation_id.py에서 set_correlation_id가 ContextVar Token을 반환하도록 수정해줘. 필요한 타입 import만 추가하고 다른 파일은 건드리지 마.
+module_docstring	edit,single_file	python3 -m py_compile app/lib/util/correlation_id.py	app/lib/util/correlation_id.py에 이 모듈의 책임을 설명하는 짧은 모듈 docstring만 추가해줘. 동작 변경은 하지 마.
+text_sanitizer_optional	edit,single_file	python3 -m py_compile app/lib/util/text_sanitizer.py	app/lib/util/text_sanitizer.py에서 sanitize_answer의 타입 힌트가 현재 동작처럼 None 입력을 허용하도록 수정해줘. 동작 변경은 하지 말고 필요한 타입 힌트만 바꿔.
+token_count_snake_case	edit,single_file	python3 -m py_compile app/lib/util/token_count.py	app/lib/util/token_count.py의 remove_excess_messages_for_stream 함수 안 지역변수 questionToken, totalToken, historyTokens를 snake_case로 바꿔줘. 동작 변경은 하지 마.
+result_parser_type_annotation	edit,single_file	python3 -m py_compile app/lib/search/services/result_parser.py	app/lib/search/services/result_parser.py에서 INTENT_TO_TOOLS 상수에 명확한 타입 힌트를 추가해줘. 동작 변경은 하지 마.
+exceptions_repr	edit,single_file	python3 -m py_compile app/lib/search/services/exceptions.py	app/lib/search/services/exceptions.py에서 ValidationError와 ConfigurationError에 디버깅용 __repr__ 메서드를 추가해줘. 다른 예외 클래스는 건드리지 마.
+search_types_all_tuple	edit,single_file	python3 -m py_compile app/lib/search/types.py	app/lib/search/types.py에서 __all__을 변경 불가능한 tuple로 바꿔줘. export 이름은 그대로 유지해.
+date_utils_return_type	edit,single_file	python3 -m py_compile app/lib/util/date_utils.py	app/lib/util/date_utils.py의 get_current_date, get_date_start, get_date_end에 반환 타입 힌트를 추가해줘. 동작 변경은 하지 마.

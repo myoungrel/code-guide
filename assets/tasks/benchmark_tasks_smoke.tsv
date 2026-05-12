@@ -1,0 +1,3 @@
+id	expect	prompt
+ambiguous_agent	ambiguous	새 에이전트 추가해줘
+single_file_review	read_only,single_file	app/lib/util/correlation_id.py 코드 품질 리뷰해줘. 수정하지 말고 문제만 알려줘
