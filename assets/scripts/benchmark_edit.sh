@@ -31,7 +31,7 @@ if [ ! -f "$TASKS_FILE" ]; then
     exit 1
 fi
 
-while IFS=$'\t' read -r task_id expect test_command prompt; do
+while IFS=$'\t' read -r task_id expect test_command trigger prompt; do
     if [ "$task_id" = "id" ] || [ -z "$task_id" ]; then
         continue
     fi
@@ -56,7 +56,7 @@ while IFS=$'\t' read -r task_id expect test_command prompt; do
         echo
         echo "== $task_id / run $run_id / edit skill =="
         "$SCRIPT_DIR/measure_edit.sh" \
-            --skill \
+            --skill "$trigger" \
             --task-id "$task_id" \
             --run-id "$run_id" \
             --expect "$expect" \

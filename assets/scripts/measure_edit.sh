@@ -15,6 +15,7 @@ CLAUDE="/home/mljo/.nvm/versions/node/v24.15.0/bin/claude"
 mkdir -p "$OUT_DIR"
 
 USE_SKILL=false
+SKILL_NAME=""
 TASK=""
 TASK_ID=""
 RUN_ID=""
@@ -28,7 +29,7 @@ KEEP_WORKDIR=false
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --skill) USE_SKILL=true; shift ;;
+        --skill) USE_SKILL=true; SKILL_NAME="$2"; shift 2 ;;
         --task-id) TASK_ID="$2"; shift 2 ;;
         --run-id) RUN_ID="$2"; shift 2 ;;
         --expect) EXPECT="$2"; shift 2 ;;
@@ -91,11 +92,16 @@ git -C "$WORKDIR" commit -qm "baseline"
 
 unset ANTHROPIC_API_KEY
 
-if [ "$USE_SKILL" = true ]; then
+if [ "$USE_SKILL" = true ] && [ -n "$SKILL_NAME" ] && [ "$SKILL_NAME" != "none" ]; then
+    SKILL_MD="$SCRIPT_DIR/../../skills/$SKILL_NAME/SKILL.md"
+    if [ ! -f "$SKILL_MD" ]; then
+        echo "Error: Skill file not found: $SKILL_MD"
+        exit 1
+    fi
     MODE="skill"
     if [ -z "$LABEL" ]; then LABEL="edit_skill"; fi
     SKILL_CONTENT=$(awk 'BEGIN{n=0} /^---/{n++; if(n==2){found=1; next}} found{print}' "$SKILL_MD")
-    echo "▶ 실제 수정 실행 [skill 적용]..."
+    echo "▶ 실제 수정 실행 [skill 적용: $SKILL_NAME]..."
     set +e
     (
         cd "$WORKDIR"
@@ -109,7 +115,10 @@ if [ "$USE_SKILL" = true ]; then
     set -e
 else
     MODE="before"
-    if [ -z "$LABEL" ]; then LABEL="edit_before"; fi
+    if [ "$USE_SKILL" = true ]; then MODE="skill"; fi
+    if [ -z "$LABEL" ]; then
+        if [ "$USE_SKILL" = true ]; then LABEL="edit_skill"; else LABEL="edit_before"; fi
+    fi
     echo "▶ 실제 수정 실행 [skill 없음]..."
     set +e
     (

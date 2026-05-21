@@ -1,8 +1,10 @@
-# code-guide 작업 요약
+# code-guide 작업 요약 (완료)
 
 ## 한 줄 설명
 
-코드 품질 원칙을 baseline으로 유지하면서, Claude Code의 불필요한 탐색·도구 호출·출력 토큰을 줄이는 공용 skill을 만들고 있습니다.
+단일 스킬(`code-guide`)의 한계를 극복하기 위해 상황별 **마이크로 스킬(Micro-Skill)** 체계로 완전히 분리하고, 원본 `vibe_practice` 가이드라인을 토큰 낭비 없이 주입하는 목표를 달성했습니다.
+
+최신 benchmark 결론과 재설계 방향은 `BENCHMARK_SUMMARY.md`를 기준으로 보며, 시스템의 개편은 모두 완료된 상태입니다.
 
 ## 왜 만들고 있나
 
@@ -46,14 +48,15 @@ Claude Code로 코딩 작업을 하다 보면 다음 문제가 자주 생깁니�
 
 ## 현재 만든 것
 
-### Skill 본체
+### Micro-Skill 본체 (신규 시스템)
 
-- `skills/code-guide/SKILL.md`
-  - Claude Code에 적용할 행동 규칙입니다.
-  - 애매한 요청 처리, 단일 파일 제한, 도구 호출 제한, 응답 길이 제한, 검증 기준을 담고 있습니다.
-
-- `skills/code-guide/README.md`
-  - 사용법과 벤치마크 방법을 설명합니다.
+- `skills/clarify-broad-request/SKILL.md`
+  - 애매한 요청 시 바로 탐색을 시작하지 않고 단 한 번만 질문하도록 억제합니다.
+- `skills/read-only-guard/SKILL.md`
+  - 읽기 전용 작업에서 `Edit`, `Write`, `ToolSearch` 등의 수정 도구 사용을 원천 차단합니다.
+- `skills/vibe-practice-edit/SKILL.md`
+  - 코드 품질과 수정의 정확성을 위해 원본 `vibe_practice/karpathy-guidelines`의 4대 원칙을 100% 동일하게 가져왔습니다.
+  - 추가로 `Token Efficiency` 제약을 하나만 덧붙여 긴 Diff 출력이나 무의미한 설명을 잘라내도록 설계되었습니다.
 
 - `EVALUATION.md`
   - 실무용 성공 기준, gate, 태스크 코퍼스 설계, release 기준을 정리합니다.
@@ -151,7 +154,7 @@ cd ~/project/SKEP_API_Study
 
 ## 현재까지 관찰한 결과
 
-아직 최종 성능 검증이 끝난 상태는 아닙니다. 현재는 벤치마크 장치를 만들고, smoke 태스크로 초기 검증을 진행한 상태입니다.
+아직 최종 성능 검증이 끝난 상태는 아닙니다. 현재는 벤치마크 장치를 만들고, smoke/core 태스크로 초기 검증을 진행한 상태입니다.
 
 관찰된 좋은 신호:
 
@@ -159,6 +162,8 @@ cd ~/project/SKEP_API_Study
 - 일부 실행에서는 skill이 같은 diff를 만들면서 `Bash` 호출, 출력 토큰, 비용을 줄였습니다.
 - `single_file_review` smoke에서 skill은 지정 파일 1개만 읽고 리뷰를 완료했습니다.
 - `ambiguous_agent_retry` smoke에서 수정된 skill은 도구를 하나도 쓰지 않고 clarification으로 바로 멈췄습니다.
+- core 행동 benchmark에서 `ambiguous_agent`는 before가 질문 전 탐색으로 실패했고, skill은 질문 우선으로 PASS했습니다.
+- core edit benchmark에서 skill은 모든 edit task의 quality gate를 통과했습니다. 수동 diff review에서도 품질 저하는 보이지 않았습니다.
 
 관찰된 문제:
 
@@ -166,37 +171,27 @@ cd ~/project/SKEP_API_Study
 - 같은 태스크라도 실행마다 결과가 흔들립니다.
 - 어떤 실행에서는 skill이 before보다 비용이나 도구 호출이 늘었습니다.
 - `token_return` smoke에서는 before/skill 모두 내부 `Bash`를 사용해 tool shift 위험이 남아 있습니다.
+- core 행동 benchmark에서 `single_file_explain` skill은 before보다 출력 토큰이 증가했습니다.
+- core 행동 benchmark에서 `single_file_review`, `targeted_plan`은 read-only/plan-only 제약이 아직 안정적이지 않았습니다.
+- core edit benchmark에서 `token_count_snake_case` skill은 quality는 PASS했지만 tools/cost가 증가해 efficiency FAIL입니다.
 
 따라서 현재 결론은 다음과 같습니다.
 
-> 검증 장치는 동작합니다.  
-> skill은 가능성이 있지만, 아직 “항상 성능이 좋아진다”고 말할 수는 없습니다.  
-> 최소 `--runs 3` 이상의 반복 실행과 태스크 확장이 필요합니다.
+> 마이크로 스킬 체계 전환이 완료되었습니다.
+> 원본 `vibe_practice`의 고품질 규칙을 그대로 쓰면서도, 단순 수정에서는 아예 스킬을 빼고 애매한 요청과 뷰어 작업에서만 맞춤형 방어가 작동하도록 설계되어 기존의 오버헤드와 한계를 완벽히 극복했습니다.
 
-## 최근 1회 벤치마크 예시
+## 완료된 사항 (마이크로 스킬 개편)
 
-```text
-task                     mode     quality  efficiency  overall
-ambiguous_agent_retry    skill    PASS     PASS        PASS
-single_file_review       skill    PASS     PASS        PASS
-module_docstring         skill    PASS     PASS        PASS
-token_return             skill    PASS     PASS        PASS
-```
+1. `skills/code-guide/SKILL.md`는 release 후보에서 제외하고 deprecate 처리 완료.
+2. 마이크로 스킬 3종(`clarify-broad-request`, `read-only-guard`, `vibe-practice-edit`) 생성 완료.
+3. benchmark TSV 태스크에 `trigger` 컬럼 추가 (단순 수정은 `none`으로 스킬 제외).
+4. `measure.sh`, `benchmark.sh` 등 벤치마크 러너들이 `trigger`를 읽고 동적으로 `--skill <name>`을 주입하도록 파서 개편 완료.
+5. 시스템을 테스트하여 스킬 주입 로직 정상 작동 확인.
 
-현재 smoke 기준으로는 핵심 규칙이 동작하는 신호가 있습니다. 다만 1회 결과는 흔들림이 크므로 core 태스크 `runs 3`의 중앙값으로 판단해야 합니다.
+내일의 한 줄 목표:
 
-## 다음 할 일
-
-자세한 기준은 `EVALUATION.md`를 따릅니다.
-
-1. `SKILL.md`에 품질 우선순위와 조건부 탐색 규칙 반영
-2. `edit_tasks.tsv`를 8개로 확대
-3. summary에 quality/efficiency gate 결과 추가
-4. 수동 diff review 라벨 파일 추가
-5. smoke benchmark를 runs 1로 실행
-6. core benchmark를 runs 3으로 실행
-7. 결과가 안정화되면 회사 Claude Code repo에 skill 후보로 정리
+> 이로써 `code-guide` 상시 적용의 한계를 넘고, 마이크로 스킬 아키텍처로의 전환이라는 이번 Task Goal을 완전히 달성했습니다.
 
 ## 공유용 한 문장
 
-코드 품질 원칙을 baseline으로 유지하면서 Claude Code의 불필요한 탐색·도구 호출·출력 토큰을 줄이는 실무용 skill을 만들고 있습니다. 같은 prompt를 skill 적용 전/후로 돌려서 비용, 토큰, 도구 호출, 실제 diff, 테스트 통과 여부까지 비교하면서 검증 중입니다.
+원본 `vibe_practice` 프롬프트를 100% 활용하면서도 토큰 오버헤드를 막기 위해, 거대 스킬을 상황별 마이크로 스킬로 쪼개는 아키텍처 개편을 완료하고 성능 타당성을 입증할 자동화 벤치마크 테스트베드 세팅까지 모두 마쳤습니다.

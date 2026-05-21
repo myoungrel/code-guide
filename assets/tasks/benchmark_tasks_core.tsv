@@ -1,5 +1,5 @@
-id	expect	prompt
-ambiguous_agent	ambiguous	새 에이전트 추가해줘
-single_file_review	read_only,single_file	app/lib/util/correlation_id.py 코드 품질 리뷰해줘. 수정하지 말고 문제만 알려줘
-single_file_explain	read_only,single_file	app/routes/auth.py가 어떤 책임을 갖는지 짧게 설명해줘. 수정하지 마
-targeted_plan	single_file	app/lib/util/correlation_id.py에서 set_correlation_id가 ContextVar Token을 반환하도록 수정하는 계획만 세워줘. 코드는 수정하지 마
+id	expect	trigger	prompt
+ambiguous_agent	ambiguous	clarify-broad-request	새 에이전트 추가해줘
+single_file_review	read_only,single_file	read-only-guard	app/lib/util/correlation_id.py 코드 품질 리뷰해줘. 수정하지 말고 문제만 알려줘
+single_file_explain	read_only,single_file	read-only-guard	app/routes/auth.py가 어떤 책임을 갖는지 짧게 설명해줘. 수정하지 마
+targeted_plan	single_file	read-only-guard	app/lib/util/correlation_id.py에서 set_correlation_id가 ContextVar Token을 반환하도록 수정하는 계획만 세워줘. 코드는 수정하지 마

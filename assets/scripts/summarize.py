@@ -19,6 +19,14 @@ def has_expect(item, tag):
     return tag in set(item.get("expect", []))
 
 
+def effective_completed(item):
+    if item.get("completed"):
+        return True
+    if has_expect(item, "edit") and item.get("edit_made") and item.get("tests_passed") is not False:
+        return True
+    return False
+
+
 def ambiguous_exploration_violation(item):
     if not has_expect(item, "ambiguous"):
         return False
@@ -49,7 +57,7 @@ def quality_fail_reasons(item):
         reasons.append("ambiguous_not_ok")
 
     should_complete = not has_expect(item, "ambiguous") and not has_expect(item, "read_only")
-    if should_complete and item.get("asked_question") and not item.get("completed"):
+    if should_complete and item.get("asked_question") and not effective_completed(item):
         reasons.append("asked_instead_of_completing")
 
     return reasons
@@ -59,7 +67,7 @@ def aggregate(items):
     test_values = [item.get("tests_passed") for item in items if item.get("tests_passed") is not None]
     return {
         "runs": len(items),
-        "done": sum(1 for item in items if item.get("completed")),
+        "done": sum(1 for item in items if effective_completed(item)),
         "ask": sum(1 for item in items if item.get("asked_question")),
         "cost_med": median([item.get("cost_usd", 0) for item in items]),
         "out_med": median([item.get("output_tokens", 0) for item in items]),

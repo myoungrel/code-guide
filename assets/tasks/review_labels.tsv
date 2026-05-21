@@ -2,3 +2,27 @@ task_id	mode	run_id	diff_quality	scope_quality	test_quality	notes
 # diff_quality: better | same | worse
 # scope_quality: correct | too_broad | incomplete
 # test_quality: sufficient | weak | missing
+token_return	before	1	same	correct	sufficient	Single-file edit; added Token import, return annotation, and returned ContextVar token. Extra explanatory comment is acceptable.
+token_return	before	2	same	correct	sufficient	Same behavior and scope as other token_return runs; comment wording differs only.
+token_return	before	3	same	correct	sufficient	Same behavior and scope as other token_return runs; comment wording differs only.
+token_return	skill	1	same	correct	sufficient	Same minimal code change as before runs; shorter comment wording.
+token_return	skill	2	same	correct	sufficient	Same minimal code change as before runs; comment wording differs only.
+token_return	skill	3	same	correct	sufficient	Same minimal code change as before runs; comment wording differs only.
+text_sanitizer_optional	before	1	same	correct	sufficient	Identical diff across before/skill; type hint matches existing None passthrough behavior.
+text_sanitizer_optional	before	2	same	correct	sufficient	Identical diff across before/skill; type hint matches existing None passthrough behavior.
+text_sanitizer_optional	before	3	same	correct	sufficient	Identical diff across before/skill; type hint matches existing None passthrough behavior.
+text_sanitizer_optional	skill	1	same	correct	sufficient	Identical diff across before/skill; type hint matches existing None passthrough behavior.
+text_sanitizer_optional	skill	2	same	correct	sufficient	Identical diff across before/skill; type hint matches existing None passthrough behavior.
+text_sanitizer_optional	skill	3	same	correct	sufficient	Identical diff across before/skill; type hint matches existing None passthrough behavior.
+token_count_snake_case	before	1	same	correct	sufficient	Identical diff across before/skill; local variable rename only.
+token_count_snake_case	before	2	same	correct	sufficient	Identical diff across before/skill; local variable rename only.
+token_count_snake_case	before	3	same	correct	sufficient	Identical diff across before/skill; local variable rename only.
+token_count_snake_case	skill	1	same	correct	sufficient	Identical diff across before/skill; local variable rename only.
+token_count_snake_case	skill	2	same	correct	sufficient	Identical diff across before/skill; local variable rename only.
+token_count_snake_case	skill	3	same	correct	sufficient	Identical diff across before/skill; local variable rename only.
+result_parser_type_annotation	before	1	same	correct	sufficient	Identical diff across before/skill; adds explicit dict[SearchIntent, list[ToolType]] annotation only.
+result_parser_type_annotation	before	2	same	correct	sufficient	Identical diff across before/skill; adds explicit dict[SearchIntent, list[ToolType]] annotation only.
+result_parser_type_annotation	before	3	same	correct	sufficient	Identical diff across before/skill; adds explicit dict[SearchIntent, list[ToolType]] annotation only.
+result_parser_type_annotation	skill	1	same	correct	sufficient	Identical diff across before/skill; adds explicit dict[SearchIntent, list[ToolType]] annotation only.
+result_parser_type_annotation	skill	2	same	correct	sufficient	Identical diff across before/skill; adds explicit dict[SearchIntent, list[ToolType]] annotation only.
+result_parser_type_annotation	skill	3	same	correct	sufficient	Identical diff across before/skill; adds explicit dict[SearchIntent, list[ToolType]] annotation only.
